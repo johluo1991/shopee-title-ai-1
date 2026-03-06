@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣蝦皮標題生成器</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.6;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    p {
+      color: #444;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px;
+      font-size: 16px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 12px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #resultBox {
+      margin-top: 24px;
+      padding: 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+    #result {
+      font-size: 18px;
+      font-weight: bold;
+      white-space: pre-wrap;
+    }
+    .hint {
+      font-size: 14px;
+      color: #666;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>台灣蝦皮標題生成器</h1>
+  <p>輸入一條原始商品標題，系統會自動生成適合台灣蝦皮的優化標題。</p>
+
+  <textarea id="title" placeholder="例如：食品级一次性塑料吃小水果叉子家用网红水果签牙签可爱高级感卡通"></textarea>
+  <button onclick="generateTitle()">生成標題</button>
+
+  <div id="resultBox">
+    <div>生成結果：</div>
+    <div id="result">還沒有結果</div>
+    <div class="hint">目標：自動產生 emoji 類目前綴、繁體中文、50 字左右、60 字內</div>
+  </div>
+
+  <script>
+    async function generateTitle() {
+      const title = document.getElementById("title").value.trim();
+      const resultEl = document.getElementById("result");
+
+      if (!title) {
+        resultEl.textContent = "請先輸入商品標題";
+        return;
+      }
+
+      resultEl.textContent = "生成中...";
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          resultEl.textContent = data.error || "發生錯誤，請稍後再試";
+          return;
+        }
+
+        resultEl.textContent = data.result || "沒有拿到結果";
+      } catch (err) {
+        resultEl.textContent = "連線失敗，請稍後再試";
+      }
+    }
+  </script>
+</body>
+</html>
